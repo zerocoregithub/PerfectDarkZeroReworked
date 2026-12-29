@@ -1,0 +1,148 @@
+#pragma once
+/**
+ ******************************************************************************
+ * Xenia : Xbox 360 Emulator Research Project                                 *
+ ******************************************************************************
+ * Copyright 2013 Ben Vanik. All rights reserved.                             *
+ * Released under the BSD license - see LICENSE in the root for more details. *
+ ******************************************************************************
+ *
+ * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
+ */
+
+#include <array>
+#include <atomic>
+#include <bitset>
+#include <memory>
+#include <mutex>
+#include <utility>
+#include <vector>
+
+#include <rex/input/device_assignment.h>
+#include <rex/input/input.h>
+#include <rex/input/input_driver.h>
+#include <rex/input/state_merge.h>
+#include <rex/system/interfaces/input.h>
+
+namespace rex::ui {
+class Window;
+}
+
+namespace rex::input {
+
+class InputSystem : public system::IInputSystem {
+ public:
+  explicit InputSystem(rex::ui::Window* window);
+  ~InputSystem() override;
+
+  rex::ui::Window* window() const { return window_; }
+
+  X_STATUS Setup() override;
+  void Shutdown() override;
+  void StopVibrationForExit();
+
+  void AddDriver(std::unique_ptr<InputDriver> driver);
+  void AttachWindow(rex::ui::Window* window);
+  void SetActiveCallback(std::function<bool()> callback);
+  // Runs under the existing recursive devices_mutex_, before merge/deadzone.
+  // The callback may read sensor APIs, but must not retain guest/UI pointers.
+  void SetDeviceFilter(std::function<void(uint32_t,const DeviceInfo&,X_INPUT_STATE&)> filter) {
+    std::lock_guard lock(devices_mutex_);
+    device_filter_=std::move(filter);
+  }
+  bool IsUIInputBlocked() const { return ui_input_blockers_.load()>0; }
+  // Direct camera consumers must obey the same focus/native-dialog policy
+  // as drivers; sensor presence alone does not authorize camera writes.
+  bool IsGameInputActive() const {
+    std::lock_guard lock(devices_mutex_);
+    return !IsUIInputBlocked() && (!active_callback_ || active_callback_());
+  }
+  // Non-consuming physical sensor history. These methods share 1.6's existing
+  // recursive device lock; UI reads cannot drain the guest's motion samples.
+  bool GetDeviceMotion(DeviceId id, MotionSample& out);
+  void GetDeviceMotionSamples(DeviceId id,uint64_t after,std::vector<MotionSample>& out);
+  uint64_t GetDeviceExtraButtons(DeviceId id);
+  NativeInputCapabilities GetDeviceNativeCapabilities(DeviceId id);
+
+  /// Replaces any previous assignment. Call before the guest starts polling.
+  void SetDeviceAssignment(std::unique_ptr<DeviceAssignment> assignment);
+
+  X_RESULT GetCapabilities(uint32_t user_index, uint32_t flags, X_INPUT_CAPABILITIES* out_caps);
+  X_RESULT GetState(uint32_t user_index, X_INPUT_STATE* out_state);
+  /// GetState for the emulator's own UI, which reads while the guest is blocked.
+  X_RESULT GetStateForUI(uint32_t user_index, X_INPUT_STATE* out_state);
+  /// All gamepads together, whoever plays with them, without what the keyboard
+  /// and mouse stand in for: UI that reads the keyboard itself takes this.
+  X_RESULT GetPadStateForUI(X_INPUT_STATE* out_state);
+  X_RESULT SetState(uint32_t user_index, X_INPUT_VIBRATION* vibration);
+  X_RESULT GetKeystroke(uint32_t user_index, uint32_t flags, X_INPUT_KEYSTROKE* out_keystroke);
+
+  /// While any blocker is held the guest reads a neutral pad. Buttons still
+  /// held when the last one drops stay masked until released, so the press
+  /// that dismissed the dialog does not also reach the game.
+  void AddUIInputBlocker();
+  void RemoveUIInputBlocker();
+
+  bool GetVibrationEnabled() const;
+  void ToggleVibration();
+
+  std::bitset<kMaxGuestUsers> GetConnectedUsers() const {
+    std::lock_guard lock(devices_mutex_);
+    return connected_users_;
+  }
+  /// Guest user whose device most recently produced a button press.
+  uint32_t GetLastUsedUser() const {
+    std::lock_guard lock(devices_mutex_);
+    return last_used_user_;
+  }
+
+ private:
+  /// Re-enumerates every driver and notifies the assignment when the set
+  /// changed.
+  void RefreshDevices();
+  // Caller holds devices_mutex_ across device refresh and the state read.
+  X_RESULT GetStateLocked(uint32_t user_index, X_INPUT_STATE* out_state, bool for_ui = false);
+  InputDriver* DriverForDevice(DeviceId id);
+  const DeviceInfo* DeviceInfoFor(DeviceId id) const;
+  /// The device that speaks for a user, preferring the one most recently in
+  /// the player's hands.
+  DeviceId ChooseDeviceForUser(uint32_t user_index) const;
+
+  void UpdateConnectedUser(uint32_t user_index, bool connected);
+  void AdjustDeadzoneLevels(uint32_t user_index, X_INPUT_GAMEPAD* gamepad) const;
+  X_INPUT_VIBRATION ModifyVibrationLevel(const X_INPUT_VIBRATION* vibration) const;
+
+  rex::ui::Window* window_ = nullptr;
+
+  std::vector<std::unique_ptr<InputDriver>> drivers_;
+
+  // Held by every public entry point, since guest threads poll concurrently.
+  // Recursive because entry points call each other.
+  mutable std::recursive_mutex devices_mutex_;
+  std::atomic<bool> exiting_{false};
+
+  std::unique_ptr<DeviceAssignment> assignment_;
+  std::function<void(uint32_t,const DeviceInfo&,X_INPUT_STATE&)> device_filter_;
+  ActiveDeviceTracker active_devices_;
+  // The first player's device that NoteButtonIconDevice was last called for.
+  DeviceId icon_device_ = DeviceId::kInvalid;
+
+  // Ordered by ordinal. Ordinals are never recycled, so unplugging pad one
+  // does not renumber pad two.
+  std::vector<DeviceInfo> devices_;
+  std::vector<InputDriver*> device_owners_;
+
+  std::bitset<kMaxGuestUsers> connected_users_;
+  uint32_t last_used_user_ = 0;
+
+  std::atomic<int> ui_input_blockers_{0};
+  std::function<bool()> active_callback_;
+  // Masked out per user until the guest sees them released.
+  std::array<uint16_t, kMaxGuestUsers> consumed_buttons_ = {};
+};
+
+/// Create a default InputSystem with SDL + MnK + NOP drivers.
+/// In tool mode, only the NOP driver is added.
+std::unique_ptr<InputSystem> CreateDefaultInputSystem(bool tool_mode);
+
+}  // namespace rex::input

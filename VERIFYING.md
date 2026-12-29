@@ -1,3 +1,5 @@
+> Historical RC1 document. For RC2 see the [3.0 source and build guide](reworked-3.0/README.md).
+
 # Verifying a source checkout
 
 This is a byte-exact source snapshot. Git text conversion is disabled at the root

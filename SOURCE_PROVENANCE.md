@@ -1,3 +1,5 @@
+> Historical RC1 document. For RC2 see the [3.0 source and build guide](reworked-3.0/README.md).
+
 # Source provenance and staging status
 
 This source-only repository was prepared on 18 October 2026 from the reviewed

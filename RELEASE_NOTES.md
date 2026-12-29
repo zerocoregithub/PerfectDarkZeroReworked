@@ -1,66 +1,20 @@
-# Perfect Dark Zero Reworked v0.9.0-rc1
+# Perfect Dark Zero Reworked v0.9.0-rc2
 
-Initial public release candidate, 19 October 2026. Built on PerfectDarkZeroRecomp
-and ReXGlue; upstream authorship, licences and the third-person foundation remain
-credited. This is a separately initialized source repository, not a shared-history
-GitHub fork. See README.md and the integration guide for contribution boundaries.
+This is the update for everyone who said RC1 looked choppy even when the FPS counter was high. I could see it too. I rebuilt Reworked on [PerfectDarkZeroRecomp 3.0](https://github.com/nikolaygorb/PerfectDarkZeroRecomp/releases/tag/3.0), and the difference in my playtesting has been substantial. I'd especially like to hear how it feels on the systems that had trouble with RC1.
 
-## Install the Windows x64 package
+**[Installation instructions](https://github.com/zerocoregithub/PerfectDarkZeroReworked/blob/v0.9.0-rc2/README.md#getting-started)** · Download the Windows x64 ZIP under Assets. Extract your own legally owned supported game into the assets folder with default.xex directly inside. Use a new folder. RC1's ISO importer and separate F8 settings interface have been retired.
 
-Download the release ZIP, extract it into a writable folder and place your own
-legally owned supported ISO in ROM. Launch PerfectDarkZeroReworked-v0.9.0-rc1.exe.
-First launch extracts local game data; it does not download a game or compile the
-source. The supported US/NTSC-U executable has CRC 66DC74B6; USA Rev1 is not
-supported. Settings and saves stay inside the portable folder's Data directory.
+## What changed
 
-No ISO, extracted game assets, generated guest source, private saves/settings,
-captures or developer workspace is included in the published source or clean ZIP.
-After extraction, your local installation contains private game data: do not
-redistribute it. The release package is the original audited, asset-free ZIP.
+- **Rendering and performance.** The new base brings upstream's native Vulkan renderer, startup shader preparation and scaling options. Reworked draws its classic sight and meters with the game's HUD work. The previous continuously presented custom HUD layer is gone.
+- **Settings and controls.** Use PC Settings → Reworked for presets and personal profiles. Settings save automatically. Upstream 3.0 adds button prompts that can follow your controller or display your bound keys.
+- **Controller and motion aiming.** Separate stick response and speed settings, gyro spaces, acceleration, calibration, activation choices and Steam Controller support. Rumble and motion filtering can be tuned independently.
+- **Classic aiming and HUD.** Custom health and ammo displays, auto-hide options, reticle controls, Classic scope, weapon sway and aim assist. The new zoom lettering is drawn from scratch, scales with the viewport and keeps the slash centred as the numbers change.
+- **Gameplay and camera.** Configurable movement and dodge, reload-first interaction, weapon handling, horizontal FOV and third-person refinements built on the upstream camera. Optional simplified weapon models and full-colour threat vision are available.
 
-## Verification and exact source
+## Before you play
 
-- Runtime source: c4bd886fd41bbfd3b3241a205497454289b4bf77, including the matching
-  modified SDK. Subsequent root release-documentation edits change no runtime code.
-- Independently pinned generation compiler:
-  f5337cdc947ff6d4c4196737e2c807a48f2a1fc2. Do not substitute the runtime SDK's
-  newer compiler; follow the supplied build guide and generated-hook adapters.
-- Fresh generation/adapters and full Release build passed. The generated CMake
-  support file adds one reviewed empty line between commands; this derived
-  formatting difference is not a runtime-source change.
-- 28 assertion-enabled algorithm suites passed, including 252 effective preset
-  values, plus quiet-runtime, silent-audio pacing/reset and concurrent audio-queue
-  harnesses. These checks are not game/device tests.
-- The maintainer tested and accepted both the developer and clean packages.
-  Individual checklist cases, all ISO variants and every hardware combination
-  were not separately demonstrated. No measured performance improvement is claimed.
-- The clean ZIP audit verified all 74 allowlisted payload files and hashes;
-  the corresponding developer/clean core binaries match. Logging is disabled.
-
-Original clean ZIP: PDZ-Reworked-Clean-v0.9.0-rc1-Reviewed.zip
-
-SHA256: 2BD8F81858B0B9F5F9171CED2D7F55706581FBFD1FC7B2012D176C9F430F0FDB
-
-Complete modified SDK/dependency sources, notices and runtime rebuild/replacement
-instructions accompany this source repository. Library targets can be rebuilt
-without proprietary game input. Preserve the separate component licences; the
-project MIT licence does not relicense the SDK or its dependencies. The bundled
-third-party inventory is not a legal certification.
-
-## Important limitations
-
-Windows x64/DX12 is the primary tested path. Native Linux, Vulkan and full Proton/
-Steam Deck feature parity are not qualified. Gyro requires an exposed motion
-sensor; virtual Xbox input does not supply one. Steam desktop mappings can still
-duplicate input when launching outside Steam while Steam is running.
-
-Third person extends the upstream camera, with shoulder transitions, clearance/
-impact indication and scoped-eye alignment. Upper-body pose does not follow the
-free-aim cursor. GameCube shading and stable cover camera remain experimental;
-weapon-attachment hiding, character transparency, pickup outlines and hologram
-distance fixes are not completed features. HDR is SDR-derived scRGB output.
-The exact rapid-grenade/jungle-projectile crash triggers remain unconfirmed.
-
-Read PerfectDarkZeroRecomp-v13/KNOWN_ISSUES.md for the detailed limitations. Its
-packaging-time acceptance warnings are superseded by the dated user acceptance
-above, not by a blanket claim of crash-free or universally compatible gameplay.
+- Native Vulkan is required for in-game PC Settings. Some options require a full restart. Cel shading is excluded from this release.
+- The package includes FSR and XeSS libraries. Optional NVIDIA DLSS libraries are not bundled. Steam desktop mappings can still produce double input if you start the game directly while Steam is running.
+- The 3.0 development build was gameplay-tested. The public variant passed build, menu, preset and zoom layout checks. Its clean installation and performance on other systems still need community verification. No universal frame-rate guarantee or measured speedup is claimed.
+- [Source and build guide](https://github.com/zerocoregithub/PerfectDarkZeroReworked/tree/v0.9.0-rc2/reworked-3.0) · [Report an issue](https://github.com/zerocoregithub/PerfectDarkZeroReworked/issues)

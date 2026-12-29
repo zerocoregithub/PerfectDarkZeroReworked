@@ -1,0 +1,1743 @@
+# Perfect Dark Zero: the launcher's page for this title (format: thirdparty/rexglue-sdk/docs/launcher.md).
+# The common rows (display, renderer, upscaling, controls, language, log) come from the SDK's
+# launcher/common.toml; rows here with the same key replace them.
+
+[game]
+name = "Perfect Dark Zero"
+required_files = ["assets/default.xex"]
+
+[common]
+# Upscaler (AMD FSR, Intel XeSS) and frame generation: PDZ gives the SDK its scene data (src/render/engine).
+# button_icons: the icons in settings/button_icons.toml.
+enable = ["native_temporal_upscaler", "native_scene_upscale", "native_fsr_sharpness", "native_frame_generation",
+          "display_aspect", "button_icons"]
+
+[theme]
+bg = "#071027"
+bg2 = "#040919"
+side = "#081230"
+panel = "#0E1C44"
+panel_hot = "#14275A"
+border = "#23407F"
+text = "#E4EAF4"
+dim = "#A2B1CF"
+accent = "#FF6A2A"
+accent_hi = "#FF8A50"
+accent_text = "#061026"
+accent2 = "#5FD3FF"
+warn = "#FF8A50"
+ok = "#5FD3FF"
+display_font = "fonts/Rajdhani-Bold.ttf"
+tagline = "Recompiled"
+
+[[theme.wordmark]]
+text = "PERFECT DARK"
+size = 23
+tracking = 0.02
+shear = 11
+gradient = ["#FFFFFF", "#E2EEFF", "#7BA4F0", "#2B4FC4"]
+outline = { color = "#0A1A4A", width = 0.8 }
+
+[[theme.wordmark]]
+text = "ZERO"
+size = 46
+tracking = 0.05
+indent = 28
+shear = 11
+gradient = ["#FFFFFF", "#E2EEFF", "#7BA4F0", "#2B4FC4"]
+outline = { color = "#0A1A4A", width = 0.8 }
+
+[[row]]
+page = "Display"
+key = "pdz_target_fps"
+kind = "choice"
+label = "Framerate limit"
+choices = [[30, "30 FPS"], [60, "60 FPS"], [100, "100 FPS"], [120, "120 FPS"], [144, "144 FPS"], [240, "240 FPS"]]
+default = 60
+help = "Maximum gameplay frame rate. Menus and scripted scenes are capped at 60 FPS or the selected rate, whichever is lower."
+
+#------------------------------------------------------------------------------
+# Graphics
+#------------------------------------------------------------------------------
+
+# Game-side post effects.
+[[row]]
+page = "Graphics"
+key = "pdz_disable_motion_blur"
+kind = "toggle"
+label = "Disable motion blur"
+default = false
+help = "Disables the game's motion blur for gameplay and scripted cameras."
+
+[[row]]
+page = "Graphics"
+key = "pdz_disable_depth_of_field"
+kind = "toggle"
+label = "Disable depth of field"
+default = false
+help = "Disables out-of-focus blur. Separate from motion blur."
+
+[[row]]
+page = "Graphics"
+key = "pdz_far_lighting"
+kind = "choice"
+label = "Far lighting"
+choices = [["auto", "Auto"], ["on", "On"], ["off", "Off"]]
+default = "auto"
+help = "Draws every light in view, all with full detail. The original stops at the nearest 200. Auto: on, except on integrated graphics."
+
+[[row]]
+page = "Graphics"
+key = "pdz_light_draw_distance"
+kind = "choice"
+label = "Light distance"
+choices = [["auto", "Auto"], ["1", "Original"], ["1.5", "1.5x"], ["2", "2x"], ["4", "4x"]]
+default = "auto"
+help = "How far away lights are drawn. Fog can hide the difference. Auto: 2x, or the original on integrated graphics."
+
+# The common row, with PDZ's shipped value (settings/hardware.toml) as its default.
+[[row]]
+page = "Graphics"
+key = "present_cas_additional_sharpness"
+kind = "slider"
+label = "CAS sharpness"
+min = 0.0
+max = 1.0
+step = 0.05
+decimals = 2
+default = 0.2
+enable_if = { key = "present_effect", value = "cas" }
+help = "Extra sharpening on top of CAS's own."
+
+#------------------------------------------------------------------------------
+# Game
+#------------------------------------------------------------------------------
+
+[[row]]
+page = "Game"
+key = "pdz_fov"
+kind = "slider"
+label = "Vertical FOV (launcher)"
+min = 40
+max = 120
+step = 1
+suffix = "Ã‚Â°"
+default = 58.0
+help = "Vertical field of view before zoom, in degrees. The original is 58."
+
+[[row]]
+page = "Game"
+key = "pdz_skip_intro"
+kind = "toggle"
+label = "Skip intro"
+default = true
+help = "Starts at the title screen."
+
+#------------------------------------------------------------------------------
+# Controls
+#------------------------------------------------------------------------------
+
+[[row]]
+page = "Controls"
+key = "bind_third_person"
+file = "mapping"
+kind = "keybind"
+label = "3rd Person Mode key"
+default = "V"
+help = "Toggle third-person camera while playing."
+
+[[row]]
+page = "Controls"
+key = "bind_settings"
+file = "mapping"
+kind = "keybind"
+label = "Setting menu"
+default = "F4"
+disabled = true
+help = "Open the settings menu while playing. This binding cannot be changed in the launcher."
+
+[[row]]
+page = "Controls"
+key = "bind_fov_settings"
+file = "mapping"
+kind = "keybind"
+label = "FOV menu"
+default = "F6"
+disabled = true
+help = "Open the field of view menu while playing. This binding cannot be changed in the launcher."
+
+[[row]]
+page = "Controls"
+key = "bind_local_profiles"
+file = "mapping"
+kind = "keybind"
+label = "Local profiles menu"
+default = "F9"
+disabled = true
+help = "Open the local profiles menu while playing. This binding cannot be changed in the launcher."
+
+[[row]]
+page = "Controls"
+key = "pdz_mouse_look"
+file = "mapping"
+kind = "toggle"
+label = "Mouse look"
+default = true
+help = "Raw mouse movement turns the camera, 1:1, without stick dead zones or acceleration."
+
+[[row]]
+page = "Controls"
+key = "pdz_mouse_sensitivity"
+file = "mapping"
+kind = "slider"
+label = "Mouse sensitivity"
+min = 0.2
+max = 6.0
+step = 0.1
+decimals = 1
+default = 2.0
+enable_if = { key = "pdz_mouse_look", value = true }
+help = "Camera turn per mouse count: 0.022Ã‚Â° Ãƒâ€” this value, as in Source games."
+
+[[row]]
+page = "Controls"
+key = "pdz_mouse_zoom_scaling"
+file = "mapping"
+kind = "toggle"
+label = "Slower when aiming"
+default = true
+enable_if = { key = "pdz_mouse_look", value = true }
+help = "Scales the mouse down with the zoom while aiming."
+
+[[row]]
+page = "Controls"
+key = "pdz_mouse_invert_y"
+file = "mapping"
+kind = "toggle"
+label = "Invert mouse Y"
+default = false
+enable_if = { key = "pdz_mouse_look", value = true }
+help = "Moving the mouse up looks down."
+
+[[row]]
+page = "Controls"
+key = "pdz_mouse_invert_x"
+file = "mapping"
+kind = "toggle"
+label = "Invert mouse X"
+default = false
+enable_if = { key = "pdz_mouse_look", value = true }
+help = "Moving the mouse right looks left."
+
+#------------------------------------------------------------------------------
+# Advanced
+#------------------------------------------------------------------------------
+
+[[row]]
+page = "Advanced"
+key = "pdz_gpu_wait_mode"
+kind = "choice"
+label = "GPU wait"
+choices = [[0, "Spin"], [1, "Yield"], [2, "Sleep"], [3, "Pause"]]
+default = 1
+help = "How the game thread waits for the GPU. Spin is the original (a full CPU core), Yield gives the core away, Sleep naps 200 Ã‚Âµs, Pause spins gently and notices the GPU soonest."
+
+[[row]]
+page = "Reworked"
+key = "pdz_reworked_preset"
+label = "Preset"
+kind = "choice"
+choices = [["custom", "Custom"], ["vanilla", "Vanilla"], ["classic", "Classic"], ["modern", "Modernized"]]
+default = "custom"
+help = "Preview a preset. Custom restores your draft before Apply. Gyro and bindings are preserved."
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_curve"
+label = "Stick curve"
+kind = "choice"
+choices = [["original", "Original"], ["linear", "Linear"], ["relaxed", "Relaxed"], ["wide", "Wide"], ["extra_wide", "Extra Wide"]]
+default = "original"
+help = "Controller look response"
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_inner"
+label = "Stick inner"
+kind = "slider"
+min = 0.0
+max = 0.4
+step = 0.01
+decimals = 2
+default = 0.08
+help = "Radial look deadzone"
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_outer"
+label = "Stick outer"
+kind = "slider"
+min = 0.5
+max = 1.0
+step = 0.01
+decimals = 2
+default = 0.98
+help = "Full-turn stick threshold"
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_yaw"
+label = "Stick yaw"
+kind = "slider"
+min = 30.0
+max = 720.0
+step = 1
+decimals = 2
+default = 240.0
+help = "Horizontal degrees per second"
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_pitch"
+label = "Stick pitch"
+kind = "slider"
+min = 30.0
+max = 720.0
+step = 1
+decimals = 2
+default = 180.0
+help = "Vertical degrees per second"
+
+[[row]]
+page = "Controller"
+key = "pdz_camspy_look_gain"
+label = "CamSpy look speed"
+kind = "slider"
+min = 0.25
+max = 4.0
+step = 0.05
+decimals = 2
+default = 1.0
+help = "CamSpy turn multiplier for stick, gyro and mouse steering. 1.00 is normal."
+
+[[row]]
+page = "Controller"
+key = "pdz_vehicle_look_gain"
+label = "Vehicle look speed"
+kind = "slider"
+min = 0.25
+max = 4.0
+step = 0.05
+decimals = 2
+default = 1.0
+help = "Hovercraft and jetpack turn multiplier for stick, gyro and mouse steering. 1.00 is normal."
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_ads"
+label = "Stick ADS multiplier"
+kind = "slider"
+min = 0.05
+max = 2.0
+step = 0.05
+decimals = 2
+default = 0.5
+help = "ADS stick sensitivity multiplier"
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_smoothing"
+label = "Stick smoothing"
+kind = "slider"
+min = 0.0
+max = 0.15
+step = 0.005
+decimals = 3
+default = 0.0
+help = "Optional stick easing seconds"
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_acceleration"
+label = "Stick acceleration"
+kind = "slider"
+min = 0.0
+max = 1.0
+step = 0.01
+decimals = 2
+default = 0.0
+help = "Optional full-tilt turn boost"
+
+[[row]]
+page = "Controller"
+key = "pdz_stick_invert_y"
+label = "Invert stick Y"
+kind = "toggle"
+default = false
+help = "Invert controller vertical look"
+
+[[row]]
+page = "Controller"
+key = "pdz_controller_remap"
+label = "Controller remap"
+kind = "toggle"
+default = false
+help = "Apply controller button remapping"
+
+[[row]]
+page = "Controller"
+key = "pdz_controller_menu_remap"
+label = "Controller menu remap"
+kind = "toggle"
+default = false
+help = "Separate controller bindings for game menus"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_mode"
+label = "Gyro mode"
+kind = "choice"
+choices = [["off", "Off"], ["ads", "ADS only"], ["always", "Always"]]
+default = "off"
+help = "Always also supports a hold button. Recalibrate with the key assigned in Controls and rest the pad for two seconds."
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_steam_driver"
+label = "Steam Controller driver"
+kind = "toggle"
+restart = true
+default = false
+help = "Enable native Steam Controller driver at startup (restart required)"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_sensitivity"
+label = "Gyro sensitivity"
+kind = "slider"
+min = 0.1
+max = 10.0
+step = 0.05
+decimals = 2
+default = 1.0
+help = "Degrees of aim per degree of controller motion"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_ads"
+label = "Gyro ADS multiplier"
+kind = "slider"
+min = 0.05
+max = 2.0
+step = 0.05
+decimals = 2
+default = 0.5
+help = "Gyro aiming sensitivity multiplier"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_acceleration"
+label = "Gyro acceleration"
+kind = "choice"
+choices = [["none", "None"], ["linear", "Linear"], ["relaxed", "Relaxed"], ["aggressive", "Aggressive"], ["very_aggressive", "Very Aggressive"], ["extremely_aggressive", "Extremely Aggressive"]]
+default = "none"
+help = "Motion-speed based gyro acceleration"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_yaw_scale"
+label = "Horizontal scale"
+kind = "slider"
+min = 0.1
+max = 3.0
+step = 0.05
+decimals = 2
+default = 1.0
+help = "Gyro horizontal multiplier"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_pitch_scale"
+label = "Vertical scale"
+kind = "slider"
+min = 0.1
+max = 3.0
+step = 0.05
+decimals = 2
+default = 1.0
+help = "Gyro vertical multiplier"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_smoothing"
+label = "Gyro smoothing"
+kind = "slider"
+min = 0.0
+max = 0.15
+step = 0.005
+decimals = 3
+default = 0.015
+help = "Gyro smoothing seconds"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_tiered_smoothing"
+label = "Gyro tiered smoothing"
+kind = "toggle"
+default = true
+help = "Bypass smoothing for deliberate faster turns"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_smooth_speed"
+label = "Gyro smooth speed"
+kind = "slider"
+min = 1.0
+max = 100.0
+step = 0.05
+decimals = 2
+default = 10.0
+help = "Gyro speed above which smoothing is bypassed"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_rumble_filter"
+label = "Gyro rumble filter"
+kind = "toggle"
+default = false
+help = "Experimental rumble-aware gyro smoothing"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_threshold"
+label = "Gyro threshold"
+kind = "slider"
+min = 0.0
+max = 5.0
+step = 0.05
+decimals = 2
+default = 0.1
+help = "Resting motion threshold degrees per second"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_axis"
+label = "Local gyro axis"
+kind = "choice"
+choices = [[0, "Yaw"], [1, "Roll"], [2, "Combined"]]
+default = 0
+enable_if = { key = "pdz_gyro_space", value = "local" }
+help = "Select Local space to choose the turning axis."
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_space"
+label = "Gyro space"
+kind = "choice"
+choices = [["local", "Local"], ["player", "Player"], ["world", "World"]]
+default = "local"
+help = "Gyro coordinate space"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_clutch"
+label = "Gyro clutch"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"], [16, "R4"], [17, "L4"], [18, "R5"], [19, "L5"], [20, "Left pad click"], [21, "Right pad click"], [22, "Left stick touch"], [23, "Right stick touch"], [24, "Left grip touch"], [25, "Right grip touch"], [26, "Left pad touch"], [27, "Right pad touch"]]
+default = -1
+help = "Physical button that temporarily disables gyro"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_enable_input"
+label = "Activation"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"], [16, "R4"], [17, "L4"], [18, "R5"], [19, "L5"], [20, "Left pad click"], [21, "Right pad click"], [22, "Left stick touch"], [23, "Right stick touch"], [24, "Left grip touch"], [25, "Right grip touch"], [26, "Left pad touch"], [27, "Right pad touch"]]
+default = -1
+help = "Hold physical extended input to enable gyro; -1 is ungated"
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_buttons"
+label = "Extra buttons"
+kind = "toggle"
+default = false
+help = "Independent extended controller bindings"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_invert_x"
+label = "Invert gyro X"
+kind = "toggle"
+default = false
+help = "Invert horizontal gyro"
+
+[[row]]
+page = "Gyro"
+key = "pdz_gyro_invert_y"
+label = "Invert gyro Y"
+kind = "toggle"
+default = false
+help = "Invert vertical gyro"
+
+[[row]]
+page = "Reworked"
+key = "pdz_weapon_sway"
+label = "Classic weapon sway"
+kind = "toggle"
+default = false
+help = "Turn immediately with a returning weapon and cursor. Leave independent free aim off for Classic."
+
+[[row]]
+page = "Reworked"
+key = "pdz_weapon_sway_strength"
+label = "Weapon sway strength"
+kind = "slider"
+min = 0.0
+max = 2.0
+step = 0.05
+decimals = 2
+default = 1.0
+help = "1.0 uses the published Classic response."
+
+[[row]]
+page = "Reworked"
+key = "pdz_ads_sway"
+label = "Classic sway in ADS"
+kind = "toggle"
+default = false
+help = "Let Classic weapon sway move the sight when aiming. Requires Classic weapon sway."
+
+[[row]]
+page = "Reworked"
+key = "pdz_sway_deadzone"
+label = "Sway deadzone"
+kind = "slider"
+default = 0.017453
+help = "Minimum sway in radians before the cursor follows."
+min = 0.0
+max = 0.06
+step = 0.001
+decimals = 3
+
+[[row]]
+page = "Reworked"
+key = "pdz_sway_smoothing"
+label = "Sway easing (s)"
+kind = "slider"
+default = 0.065
+help = "Response time in seconds. Zero gives immediate response."
+min = 0.0
+max = 0.2
+step = 0.005
+decimals = 3
+
+[[row]]
+page = "Reworked"
+key = "pdz_free_aim"
+label = "Hip-fire free aim"
+kind = "toggle"
+default = false
+help = "Move the cursor inside a free area before the camera turns. Overrides Classic turn behaviour."
+
+[[row]]
+page = "Reworked"
+key = "pdz_ads_free_aim"
+label = "ADS free aim"
+kind = "toggle"
+default = false
+help = "Move the sight independently while aiming. Leave hip-fire free aim off for ADS only."
+
+[[row]]
+page = "Reworked"
+key = "pdz_free_aim_width"
+label = "Free aim width"
+kind = "slider"
+min = 0.12
+max = 0.5
+step = 0.01
+decimals = 2
+default = 0.32
+help = "Free aim area as a fraction of the viewport"
+
+[[row]]
+page = "Reworked"
+key = "pdz_classic_aim_assist"
+label = "Classic aim assist"
+kind = "toggle"
+default = false
+help = "Classic target pickup and retention"
+
+[[row]]
+page = "Reworked"
+key = "pdz_native_aim_assist"
+label = "Use game aim assist"
+kind = "toggle"
+default = true
+help = "Use the in-game setting for hip fire. Disable both assist options to turn assistance off."
+
+[[row]]
+page = "Reworked"
+key = "pdz_assist_area"
+label = "Acquisition area"
+kind = "slider"
+default = 1.0
+help = "Classic target pickup width and height. 1.00 keeps the normal area."
+min = 0.75
+max = 1.5
+step = 0.05
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_close_gain"
+label = "Close-range strength"
+kind = "slider"
+default = 1.0
+help = "Extra Classic attraction up close, fading back to normal with distance."
+min = 1.0
+max = 2.0
+step = 0.05
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_custom_hud"
+label = "Classic HUD"
+kind = "toggle"
+default = false
+help = "Classic meters, compact weapon swaps, muted objectives and low action prompts."
+
+[[row]]
+page = "Reworked"
+key = "pdz_health_auto_hide"
+label = "Auto-hide health"
+kind = "toggle"
+help = "Show Classic health and shield after taking damage, then hide them independently of ammo."
+default = false
+
+[[row]]
+page = "Reworked"
+key = "pdz_health_hide_delay"
+label = "Health delay (s)"
+kind = "slider"
+help = "Seconds to keep the bar visible after the most recent hit."
+default = 4.0
+min = 1
+max = 30
+step = 0.5
+decimals = 1
+
+[[row]]
+page = "Reworked"
+key = "pdz_custom_reticle"
+label = "Classic cursor"
+kind = "toggle"
+default = false
+help = "Replace the local hip-fire reticle"
+
+[[row]]
+page = "Reworked"
+key = "pdz_custom_scope"
+label = "Perfect Dark scope"
+kind = "toggle"
+default = false
+help = "Replace supported weapon optics with a Classic zoom frame, moving square and zoom readout."
+
+[[row]]
+page = "Reworked"
+key = "pdz_ammo_auto_hide"
+label = "Auto-hide ammo"
+kind = "toggle"
+help = "Show Classic ammo when changing weapons, firing or picking up ammunition."
+default = false
+
+[[row]]
+page = "Reworked"
+key = "pdz_ammo_hide_delay"
+label = "Ammo delay (s)"
+kind = "slider"
+help = "Seconds before hiding ammo."
+default = 5.0
+min = 1
+max = 30
+step = 0.5
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_weapon_action_speed"
+label = "Weapon action speed"
+kind = "slider"
+min = 1.0
+max = 3.0
+step = 0.05
+decimals = 2
+default = 1.0
+help = "Local reload/draw/holster action speed; not firing rate"
+
+[[row]]
+page = "Reworked"
+key = "pdz_weapon_accuracy"
+label = "Weapon accuracy"
+kind = "toggle"
+default = false
+help = "Reduce random spread on supported local weapons"
+
+[[row]]
+page = "Reworked"
+key = "pdz_classic_movement"
+label = "Classic movement"
+kind = "toggle"
+default = false
+help = "Classic run ramp and normalized weapon-weight walking"
+
+[[row]]
+page = "Reworked"
+key = "pdz_unarmed_run_boost"
+label = "Unarmed run boost"
+kind = "toggle"
+default = false
+help = "Additional Classic run boost while holstered"
+
+[[row]]
+page = "Reworked"
+key = "pdz_classic_npc_durability"
+label = "Classic NPC durability"
+kind = "toggle"
+default = false
+help = "Optional Classic humanoid NPC health-loss scaling"
+
+[[row]]
+page = "Reworked"
+key = "pdz_npc_health_scale"
+label = "NPC health scale"
+kind = "slider"
+min = 0.25
+max = 1.0
+step = 0.01
+decimals = 2
+default = 0.5
+help = "Effective humanoid NPC health fraction"
+
+[[row]]
+page = "Reworked"
+key = "pdz_disable_warehouse_door_autoclose"
+label = "Keep warehouse doors open"
+kind = "toggle"
+default = false
+help = "Disable timed close only on seven identified warehouse doors"
+
+[[row]]
+page = "Reworked"
+key = "pdz_reload_interact"
+label = "X reload / interact"
+kind = "toggle"
+default = false
+help = "X reloads first; another press can interact during reload"
+
+[[row]]
+page = "Reworked"
+key = "pdz_hide_unarmed_hands"
+label = "Hide resting fists"
+kind = "toggle"
+default = false
+help = "Hide idle first-person fists. Attacks and unrecognized animations stay visible."
+
+[[row]]
+page = "Reworked"
+key = "pdz_hold_y_holster"
+label = "Hold Y to holster"
+kind = "toggle"
+default = false
+help = "Hold Y to holster; tap retains native weapon switching"
+
+[[row]]
+page = "Reworked"
+key = "pdz_modern_movement"
+label = "Modern movement"
+kind = "toggle"
+default = false
+help = "Faster walking response without changing maximum speed"
+
+[[row]]
+page = "Reworked"
+key = "pdz_movement_response"
+label = "Movement response"
+kind = "slider"
+min = 1.0
+max = 8.0
+step = 0.05
+decimals = 2
+default = 4.0
+help = "Walking response multiplier"
+
+[[row]]
+page = "Reworked"
+key = "pdz_dodge_roll"
+label = "Dodge roll"
+kind = "toggle"
+default = false
+help = "Dodge fatigue: fixed 1.6/1.3/1.0 tiers and 3.5s recovery"
+
+[[row]]
+page = "Reworked"
+key = "pdz_weapon_bob_amount"
+label = "Weapon bob amount"
+kind = "slider"
+min = 0.0
+max = 1.0
+step = 0.01
+decimals = 2
+default = 1.0
+help = "Procedural weapon translation amplitude;1 is native"
+
+[[row]]
+page = "Reworked"
+key = "pdz_viewmodel_horizontal_shift"
+label = "Weapon position X"
+kind = "slider"
+min = -0.5
+max = 0.5
+step = 0.01
+decimals = 2
+default = 0.0
+help = "Move the first-person arms and weapon left or right. Zero resets the position."
+
+[[row]]
+page = "Reworked"
+key = "pdz_viewmodel_vertical_shift"
+label = "Weapon position Y"
+kind = "slider"
+min = -0.5
+max = 0.5
+step = 0.01
+decimals = 2
+default = 0.0
+help = "Move the first-person arms and weapon down or up. Zero resets the position."
+
+[[row]]
+page = "Controller"
+key = "pdz_rumble_strength"
+label = "Rumble (%)"
+kind = "slider"
+min = 0
+max = 100
+step = 1
+decimals = 0
+default = 100
+help = "Motor strength. Zero disables vibration."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_up"
+label = "Game - D-pad up"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 0
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_down"
+label = "Game - D-pad down"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_left"
+label = "Game - D-pad left"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 2
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_right"
+label = "Game - D-pad right"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 3
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_start"
+label = "Game - Start"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 4
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_back"
+label = "Game - View"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 5
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_ls"
+label = "Game - Left stick click"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 6
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_rs"
+label = "Game - Right stick click"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 7
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_lb"
+label = "Game - LB"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 8
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_rb"
+label = "Game - RB"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 9
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_a"
+label = "Game - A"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 10
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_b"
+label = "Game - B"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 11
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_x"
+label = "Game - X"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 12
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_y"
+label = "Game - Y"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 13
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_lt"
+label = "Game - LT"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 14
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_pad_rt"
+label = "Game - RT"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 15
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_up"
+label = "Menu - D-pad up"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 0
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_down"
+label = "Menu - D-pad down"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_left"
+label = "Menu - D-pad left"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 2
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_right"
+label = "Menu - D-pad right"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 3
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_start"
+label = "Menu - Start"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 4
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_back"
+label = "Menu - View"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 5
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_ls"
+label = "Menu - Left stick click"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 6
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_rs"
+label = "Menu - Right stick click"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 7
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_lb"
+label = "Menu - LB"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 8
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_rb"
+label = "Menu - RB"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 9
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_a"
+label = "Menu - A"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 10
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_b"
+label = "Menu - B"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 11
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_x"
+label = "Menu - X"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 12
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_y"
+label = "Menu - Y"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 13
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_lt"
+label = "Menu - LT"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 14
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_menu_pad_rt"
+label = "Menu - RT"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = 15
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_r4"
+label = "Extra - R4"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_l4"
+label = "Extra - L4"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_r5"
+label = "Extra - R5"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_l5"
+label = "Extra - L5"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_touchpad"
+label = "Extra - Left pad click"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_misc2"
+label = "Extra - Right pad click"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_misc3"
+label = "Extra - Left stick touch"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_misc4"
+label = "Extra - Right stick touch"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_misc5"
+label = "Extra - Left grip touch"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_misc6"
+label = "Extra - Right grip touch"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_touch1"
+label = "Extra - Left pad touch"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Controller"
+key = "pdz_extra_touch2"
+label = "Extra - Right pad touch"
+kind = "choice"
+choices = [[-1, "None"], [0, "D-pad up"], [1, "D-pad down"], [2, "D-pad left"], [3, "D-pad right"], [4, "Start"], [5, "View"], [6, "Left stick click"], [7, "Right stick click"], [8, "LB"], [9, "RB"], [10, "A"], [11, "B"], [12, "X"], [13, "Y"], [14, "LT"], [15, "RT"]]
+default = -1
+help = "Assign the physical input to a virtual button."
+
+[[row]]
+page = "Reworked"
+key = "pdz_p9p_support"
+kind = "toggle"
+label = "Two-handed pistol grip (test)"
+default = false
+help = "Support the P9P, Falcon, MagSec 4 or Magnum with both hands and curl the trigger fingertip. First person, single pistol only."
+
+[[row]]
+page = "Reworked"
+key = "pdz_dpad_zoom"
+kind = "toggle"
+label = "D-pad scope zoom"
+default = false
+help = "Hold aim. Tap Left or Right for 1/3, 2/3 or full zoom. Starts at 2/3. Turn off for analogue trigger zoom."
+
+[[row]]
+page = "Reworked"
+key = "pdz_wheel_zoom"
+label = "Mouse wheel zoom"
+kind = "toggle"
+default = false
+help = "While aiming, scroll up to zoom in or down to zoom out."
+
+[[row]]
+page = "Reworked"
+key = "pdz_zoom_transition"
+label = "Step zoom easing (s)"
+kind = "slider"
+default = 0.08
+help = "Easing time for D-pad and mouse wheel zoom. Zero selects a step immediately."
+min = 0.0
+max = 0.25
+step = 0.01
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_simplified_weapons"
+kind = "toggle"
+label = "Simplified weapons (restart)"
+default = false
+help = "Restart the game after changing this. Hides P9P accessories and RCP-90 cones. Restarting a mission is insufficient."
+
+[[row]]
+page = "Reworked"
+key = "pdz_full_color_threat_vision"
+kind = "toggle"
+label = "Full-color threat vision"
+default = false
+help = "Keep normal colors and red outlines with the RCP-90 and threat goggles."
+
+[[row]]
+page = "Reworked"
+key = "pdz_threat_vivid"
+kind = "toggle"
+label = "Vivid threat colors"
+default = false
+help = "Boost saturation by 60% during Full-color threat vision. Keeps red outlines."
+
+[[row]]
+page = "Reworked"
+key = "pdz_tp_offset_x"
+label = "Camera left / right"
+kind = "slider"
+default = -80.0
+help = "Third-person horizontal offset. Shoulder swap mirrors this value."
+min = -180.0
+max = 180.0
+step = 5.0
+decimals = 0
+
+[[row]]
+page = "Reworked"
+key = "pdz_tp_offset_y"
+label = "Camera height"
+kind = "slider"
+default = 10.0
+help = "Third-person camera height offset."
+min = -100.0
+max = 150.0
+step = 5.0
+decimals = 0
+
+[[row]]
+page = "Reworked"
+key = "pdz_tp_offset_z"
+label = "Camera distance"
+kind = "slider"
+default = -320.0
+help = "Third-person depth. More negative moves further back."
+min = -600.0
+max = 0.0
+step = 5.0
+decimals = 0
+
+[[row]]
+page = "Reworked"
+key = "pdz_wall_marker"
+label = "Third-person wall marker"
+kind = "toggle"
+default = true
+help = "Show blocked hip-fire aim with the Classic cross or an amber dot. Does not change collision."
+
+[[row]]
+page = "Reworked"
+key = "pdz_tp_zoom_mode"
+label = "Third-person zoom"
+kind = "choice"
+choices = [[0,"Stay behind"],[1,"First person"],[2,"Slide forward"]]
+default = 1
+help = "Click both sticks to toggle the camera. Right stick click swaps shoulders."
+
+[[row]]
+page = "Reworked"
+key = "pdz_custom_ads_reticle"
+label = "Custom ADS cursor"
+kind = "toggle"
+default = false
+help = "Use the custom cursor when aiming down sights."
+
+[[row]]
+page = "Reworked"
+key = "pdz_ads_reticle_dot"
+label = "ADS dot"
+kind = "toggle"
+default = false
+help = "Use a simple dot instead of the cross."
+
+[[row]]
+page = "Reworked"
+key = "pdz_ads_reticle_scale"
+label = "ADS cursor size"
+kind = "slider"
+min = 0.5
+max = 3.0
+step = 0.05
+decimals = 2
+default = 1.0
+help = "Size of the custom ADS cursor."
+
+[[row]]
+page = "Controls"
+key = "bind_swap_shoulder"
+file = "mapping"
+kind = "keybind"
+label = "Swap shoulder"
+default = "H"
+help = "Swap shoulders in third person."
+
+[[row]]
+page = "Controls"
+key = "bind_recalibrate_gyro"
+file = "mapping"
+kind = "keybind"
+label = "Recalibrate gyro"
+default = "F5"
+help = "Keep the controller still for two seconds after pressing this key."
+
+[[row]]
+page = "Reworked"
+key = "pdz_hide_stock_hud"
+label = "Hide original HUD"
+kind = "toggle"
+help = "Keep subtitles and menus. Classic HUD also keeps objectives and prompts unless hidden separately."
+default = false
+
+[[row]]
+page = "Reworked"
+key = "pdz_hide_stock_meters"
+label = "Hide original meters"
+kind = "toggle"
+help = "Hide original health, shield and ammunition. Classic HUD already hides these."
+default = false
+
+[[row]]
+page = "Reworked"
+key = "pdz_auto_hide_updates"
+label = "Fade objective icon"
+kind = "toggle"
+help = "Show the new assignment icon for four seconds, then fade it. Objective text stays available."
+default = true
+
+[[row]]
+page = "Reworked"
+key = "pdz_classic_hud_hide_objective"
+label = "Hide objectives"
+kind = "toggle"
+help = "Hide objective titles, details and updates, including Classic messages."
+default = false
+
+[[row]]
+page = "Reworked"
+key = "pdz_hide_interaction_prompts"
+label = "Hide action prompts"
+kind = "toggle"
+help = "Hide action and cover prompts, including Classic prompts. Interaction still works."
+default = false
+
+[[row]]
+page = "Reworked"
+key = "pdz_ammo_hud_scale"
+label = "Ammo scale"
+kind = "slider"
+help = "Scale Classic ammunition meters and numbers."
+default = 1.0
+min = 0.25
+max = 2
+step = 0.05
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_hide_original_crosshair"
+label = "Hide original cursor"
+kind = "toggle"
+help = "Hide the hip-fire cursor even when Classic cursor is off."
+default = false
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_style"
+label = "Cursor shape"
+kind = "choice"
+help = "Choose the hip-fire shape. The ADS dot overrides this shape when aiming."
+default = "cross"
+choices = [["dot","Dot"],["outlined_dot","Outlined dot"],["circle","Circle"],["cross","Cross"],["cross_dot","Cross + dot"],["chevron","Chevron"]]
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_size"
+label = "Size"
+kind = "slider"
+help = "Set the cursor size. Size zero gives a square dot."
+default = 6.0
+min = 0
+max = 32
+step = 0.5
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_gap"
+label = "Gap"
+kind = "slider"
+help = "Set the cursor gap. Size zero gives a square dot."
+default = 0.0
+min = 0
+max = 32
+step = 0.5
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_thickness"
+label = "Thickness"
+kind = "slider"
+help = "Set the cursor thickness. Size zero gives a square dot."
+default = 3.0
+min = 1
+max = 8
+step = 0.5
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_outline"
+label = "Outline"
+kind = "slider"
+help = "Set the cursor outline. Size zero gives a square dot."
+default = 0.0
+min = 0
+max = 4
+step = 0.5
+decimals = 2
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_red"
+label = "Red"
+kind = "slider"
+help = "Shared by the Classic cursor and scope."
+default = 0
+min = 0
+max = 255
+step = 1
+decimals = 0
+integer = true
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_green"
+label = "Green"
+kind = "slider"
+help = "Shared by the Classic cursor and scope."
+default = 255
+min = 0
+max = 255
+step = 1
+decimals = 0
+integer = true
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_blue"
+label = "Blue"
+kind = "slider"
+help = "Shared by the Classic cursor and scope."
+default = 0
+min = 0
+max = 255
+step = 1
+decimals = 0
+integer = true
+
+[[row]]
+page = "Reworked"
+key = "pdz_crosshair_opacity"
+label = "Opacity"
+kind = "slider"
+help = "Shared by the Classic cursor and scope."
+default = 135
+min = 0
+max = 255
+step = 1
+decimals = 0
+integer = true
+
+[[row]]
+page = "Reworked"
+key = "pdz_large_menu"
+kind = "toggle"
+label = "Larger settings rows"
+default = false
+help = "Scale list rows by 10 percent on newly opened PC Settings pages."
+
+[[row]]
+page = "Reworked"
+key = "pdz_cover_follow"
+kind = "toggle"
+label = "Steady cover camera (test)"
+default = false
+help = "Reduce sideways camera movement in cover while keeping native aiming and collision. Single player."
+
+[[row]]
+page = "Reworked"
+key = "pdz_grade_gamma"
+restart = true
+label = "Gamma"
+default = 1.0
+help = "Game and HUD. Higher lifts midtones."
+kind = "slider"
+min = 0.5
+max = 2.0
+step = 0.05
+decimals = 3
+
+[[row]]
+page = "Reworked"
+key = "pdz_grade_contrast"
+restart = true
+label = "Contrast"
+default = 1.0
+help = "Game and HUD. Contrast about mid-grey."
+kind = "slider"
+min = 0.0
+max = 2.0
+step = 0.05
+decimals = 3
+
+[[row]]
+page = "Reworked"
+key = "pdz_grade_saturation"
+restart = true
+label = "Saturation"
+default = 1.0
+help = "Game and HUD. Zero removes colour."
+kind = "slider"
+min = 0.0
+max = 2.0
+step = 0.05
+decimals = 3
+
+[[row]]
+page = "Reworked"
+key = "pdz_grade_tint"
+restart = true
+label = "Tint"
+default = 0.0
+help = "Game and HUD. Green to magenta."
+kind = "slider"
+min = -0.5
+max = 0.5
+step = 0.025
+decimals = 3
+
+[[row]]
+page = "Reworked"
+key = "pdz_hdr_output"
+restart = true
+label = "HDR output (test)"
+default = false
+help = "Windows HDR, single display, frame generation off. Otherwise SDR."
+kind = "toggle"
+
+[[row]]
+page = "Reworked"
+key = "pdz_hdr_white"
+restart = true
+label = "HDR white (nits)"
+default = 200.0
+help = "White level for game and HUD. No highlight reconstruction."
+kind = "slider"
+min = 80.0
+max = 600.0
+step = 10.0
+decimals = 0
